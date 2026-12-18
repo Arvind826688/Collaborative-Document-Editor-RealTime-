@@ -1,15 +1,36 @@
 name: CI
+
 on:
   push:
-    branches: [ main ]
+    branches: [main]
   pull_request:
-    branches: [ main ]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
 jobs:
-  syntax-check:
+  test:
+    name: Tests (Node ${{ matrix.node-version }})
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node-version: ["18", "20"]
+
     steps:
       - uses: actions/checkout@v4
+
       - uses: actions/setup-node@v4
         with:
-          node-version: "20"
-      - run: node --check server.js
+          node-version: ${{ matrix.node-version }}
+
+      - name: Install dependencies (ci + lockfile)
+        run: npm ci
+
+      - name: Syntax check
+        run: node --check server.js
+
+      - name: Run integration tests
+        run: npm test
