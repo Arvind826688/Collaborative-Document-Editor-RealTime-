@@ -1,54 +1,35 @@
-# CollabDoc — Real-Time Collaborative Document Editor
+# Real-Time Collaborative Document Editor
 
-A lightweight, self-contained real-time collaborative document editor built with **Node.js**, **Express**, and **WebSockets (`ws`)**.
+A lightweight real-time collaborative document editor built with Node.js, Express, and WebSockets (`ws`).
 
-## Features
+**Status:** Available (Node.js 18+ local server)
 
-- **Real-Time Sync**: Edits broadcast immediately to all connected collaborators in the same room via WebSockets.
-- **Room-Based Collaboration**: Switch between preset rooms (`general`, `notes`, `brainstorm`) or create any custom room and share `?room=your-room` links.
-- **Live Presence & Status**: Displays WebSocket connection state, active collaborator count per room, word/character count, and last sync timestamp.
-- **Export & Copy**: One-click copy to clipboard and download as `.txt` or `.md`.
-- **Auto-Reconnect**: Automatically reconnects with backoff if the WebSocket connection drops.
+## Key Capabilities
 
-## Project Structure
+- **WebSocket Synchronization** (`server.js`): Broadcasts document edits in real time across connected browser clients using `ws`.
+- **Static Web Client** (`public/index.html`): Served via Express for instant browser-based collaborative editing.
 
-```text
-.
-├── package.json        # Dependencies (express, ws) & npm scripts
-├── server.js           # Express static server + WebSocket room & broadcast server
-├── public/
-│   └── index.html      # Single-page collaborative editor UI
-├── .gitignore
-└── README.md
+## Architecture
+
+```mermaid
+flowchart LR
+    C1["Browser Client 1 (public/index.html)"] <-->|WebSocket (ws)| Server["Node.js + Express Server (server.js)"]
+    C2["Browser Client 2 (public/index.html)"] <-->|WebSocket (ws)| Server
 ```
 
-## Prerequisites
+## Quick Start
 
-- [Node.js](https://nodejs.org/) **v18+**
+### Prerequisites
+- Node.js 18.0.0+
 
-## Setup & Run
-
+### Run
 ```bash
-# 1. Install dependencies
 npm install
-
-# 2. Start the server
 npm start
 ```
 
-Open [http://localhost:3000](http://localhost:3000) in two or more browser tabs (or share the URL with `?room=my-doc`) to test real-time collaboration.
+## Tech Stack
+- Node.js 18+, Express 4.21, `ws` 8.18, HTML/CSS/JavaScript.
 
-To run on a custom port:
-
-```bash
-PORT=8080 npm start
-```
-
-## WebSocket Protocol
-
-Clients connect to `ws://<host>/?room=<roomId>`.
-
-- **Server -> Client (`init`)**: `{ type: "init", roomId, content, users, updatedAt }`
-- **Server -> Client (`update`)**: `{ type: "update", roomId, content, updatedAt }`
-- **Server -> Client (`presence`)**: `{ type: "presence", roomId, users }`
-- **Client -> Server (`update`)**: `{ type: "update", content }`
+## License
+No `LICENSE` file is present at the repository root (note: `package.json` declares `"license": "MIT"`).
