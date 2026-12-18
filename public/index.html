@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CollabDoc — Real-Time Collaborative Editor</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-alt: #0b1220;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #6366f1;
+      --accent-hover: #4f46e5;
+      --green: #22c55e;
+      --amber: #f59e0b;
+      --red: #ef4444;
+      --radius: 10px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, #6366f1, #38bdf8);
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      font-size: 16px;
+      color: #fff;
+    }
+
+    .brand h1 {
+      font-size: 18px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+    }
+
+    .brand span {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .status-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 500;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--amber);
+    }
+
+    .dot.connected {
+      background: var(--green);
+      box-shadow: 0 0 8px rgba(34, 197, 94, 0.6);
+    }
+
+    .dot.disconnected {
+      background: var(--red);
+    }
+
+    main {
+      flex: 1;
+      max-width: 1040px;
+      width: 100%;
+      margin: 20px auto;
+      padding: 0 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .toolbar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .room-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .room-controls label {
+      font-size: 13px;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    input[type="text"] {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 7px 11px;
+      border-radius: 7px;
+      font-size: 13px;
+      width: 165px;
+      outline: none;
+    }
+
+    input[type="text"]:focus {
+      border-color: var(--accent);
+    }
+
+    .preset-btn,
+    .action-btn {
+      background: var(--surface-alt);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 7px 12px;
+      border-radius: 7px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    .preset-btn:hover,
+    .action-btn:hover {
+      border-color: var(--accent);
+    }
+
+    .preset-btn.active {
+      background: rgba(99, 102, 241, 0.2);
+      border-color: var(--accent);
+      color: #c7d2fe;
+    }
+
+    .primary-btn {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .primary-btn:hover {
+      background: var(--accent-hover);
+    }
+
+    .actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .editor-card {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      min-height: 460px;
+    }
+
+    .editor-header {
+      padding: 10px 16px;
+      background: var(--surface-alt);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    textarea {
+      flex: 1;
+      width: 100%;
+      min-height: 420px;
+      resize: none;
+      border: none;
+      outline: none;
+      padding: 20px;
+      background: transparent;
+      color: var(--text);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      font-size: 14.5px;
+      line-height: 1.65;
+      tab-size: 2;
+    }
+
+    textarea::placeholder {
+      color: #64748b;
+    }
+
+    .editor-footer {
+      padding: 10px 16px;
+      background: var(--surface-alt);
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="brand-icon">CD</div>
+      <div>
+        <h1>CollabDoc</h1>
+        <span>Real-Time Collaborative Document Editor</span>
+      </div>
+    </div>
+
+    <div class="status-group">
+      <div class="pill" title="WebSocket connection status">
+        <span id="statusDot" class="dot"></span>
+        <span id="statusText">Connecting...</span>
+      </div>
+      <div class="pill" title="Active collaborators in this room">
+        <span id="userCount">1 active</span>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="toolbar">
+      <div class="room-controls">
+        <label for="roomInput">Room:</label>
+        <input id="roomInput" type="text" placeholder="e.g. general" maxlength="48" />
+        <button id="joinBtn" class="action-btn primary-btn" type="button">Join</button>
+        <button class="preset-btn" data-room="general" type="button">general</button>
+        <button class="preset-btn" data-room="notes" type="button">notes</button>
+        <button class="preset-btn" data-room="brainstorm" type="button">brainstorm</button>
+      </div>
+
+      <div class="actions">
+        <button id="copyBtn" class="action-btn" type="button">Copy Text</button>
+        <button id="downloadTxtBtn" class="action-btn" type="button">Download .txt</button>
+        <button id="downloadMdBtn" class="action-btn" type="button">Download .md</button>
+      </div>
+    </section>
+
+    <section class="editor-card">
+      <div class="editor-header">
+        <span>Active Room: <strong id="activeRoomLabel">general</strong></span>
+        <span id="syncStatus">Waiting for sync...</span>
+      </div>
+
+      <textarea
+        id="editor"
+        placeholder="Start typing... Every change is synced live with everyone in this room."
+        spellcheck="true"
+      ></textarea>
+
+      <div class="editor-footer">
+        <span id="docStats">0 words · 0 characters</span>
+        <span>Share URL with <code>?room=name</code> to collaborate</span>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const editor = document.getElementById('editor');
+    const roomInput = document.getElementById('roomInput');
+    const joinBtn = document.getElementById('joinBtn');
+    const activeRoomLabel = document.getElementById('activeRoomLabel');
+    const statusDot = document.getElementById('statusDot');
+    const statusText = document.getElementById('statusText');
+    const userCount = document.getElementById('userCount');
+    const syncStatus = document.getElementById('syncStatus');
+    const docStats = document.getElementById('docStats');
+    const copyBtn = document.getElementById('copyBtn');
+    const downloadTxtBtn = document.getElementById('downloadTxtBtn');
+    const downloadMdBtn = document.getElementById('downloadMdBtn');
+    const presetButtons = document.querySelectorAll('.preset-btn');
+
+    let ws = null;
+    let currentRoom = getRoomFromUrl();
+    let reconnectDelay = 1000;
+    let reconnectTimer = null;
+    let isRemoteUpdate = false;
+
+    function getRoomFromUrl() {
+      const params = new URLSearchParams(window.location.search);
+      return sanitizeRoom(params.get('room') || 'general');
+    }
+
+    function sanitizeRoom(raw) {
+      const cleaned = String(raw || 'general')
+        .trim()
+        .toLowerCase()
+        .replace(/[^a-z0-9_-]/g, '-')
+        .replace(/-+/g, '-')
+        .replace(/^-|-$/g, '')
+        .slice(0, 48);
+      return cleaned || 'general';
+    }
+
+    function updateUrlRoom(room) {
+      const url = new URL(window.location.href);
+      url.searchParams.set('room', room);
+      window.history.replaceState({}, '', url.toString());
+    }
+
+    function setConnectionState(state) {
+      statusDot.classList.remove('connected', 'disconnected');
+      if (state === 'connected') {
+        statusDot.classList.add('connected');
+        statusText.textContent = 'Connected';
+      } else if (state === 'disconnected') {
+        statusDot.classList.add('disconnected');
+        statusText.textContent = 'Disconnected';
+      } else {
+        statusText.textContent = 'Connecting...';
+      }
+    }
+
+    function updateStats() {
+      const text = editor.value;
+      const trimmed = text.trim();
+      const words = trimmed ? trimmed.split(/\s+/).length : 0;
+      const chars = text.length;
+      docStats.textContent = `${words} word${words === 1 ? '' : 's'} · ${chars} character${chars === 1 ? '' : 's'}`;
+    }
+
+    function updatePresetHighlight(room) {
+      presetButtons.forEach((btn) => {
+        btn.classList.toggle('active', btn.dataset.room === room);
+      });
+    }
+
+    function formatTime(ts) {
+      const date = new Date(ts || Date.now());
+      return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    }
+
+    function applyRemoteContent(nextContent) {
+      if (editor.value === nextContent) return;
+
+      const start = editor.selectionStart;
+      const end = editor.selectionEnd;
+      const wasFocused = document.activeElement === editor;
+
+      isRemoteUpdate = true;
+      editor.value = nextContent;
+      isRemoteUpdate = false;
+
+      if (wasFocused) {
+        const clampedStart = Math.min(start, nextContent.length);
+        const clampedEnd = Math.min(end, nextContent.length);
+        editor.setSelectionRange(clampedStart, clampedEnd);
+      }
+      updateStats();
+    }
+
+    function connect(room) {
+      if (reconnectTimer) {
+        clearTimeout(reconnectTimer);
+        reconnectTimer = null;
+      }
+
+      if (ws) {
+        ws.onclose = null;
+        ws.close();
+      }
+
+      currentRoom = sanitizeRoom(room);
+      roomInput.value = currentRoom;
+      activeRoomLabel.textContent = currentRoom;
+      updateUrlRoom(currentRoom);
+      updatePresetHighlight(currentRoom);
+      setConnectionState('connecting');
+
+      const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+      const wsUrl = `${protocol}//${window.location.host}/?room=${encodeURIComponent(currentRoom)}`;
+      ws = new WebSocket(wsUrl);
+
+      ws.addEventListener('open', () => {
+        reconnectDelay = 1000;
+        setConnectionState('connected');
+      });
+
+      ws.addEventListener('message', (event) => {
+        let data;
+        try {
+          data = JSON.parse(event.data);
+        } catch {
+          return;
+        }
+
+        if (data.type === 'init') {
+          applyRemoteContent(data.content || '');
+          userCount.textContent = `${data.users} active`;
+          syncStatus.textContent = `Synced at ${formatTime(data.updatedAt)}`;
+        } else if (data.type === 'update') {
+          applyRemoteContent(data.content || '');
+          syncStatus.textContent = `Updated at ${formatTime(data.updatedAt)}`;
+        } else if (data.type === 'presence') {
+          userCount.textContent = `${data.users} active`;
+        }
+      });
+
+      ws.addEventListener('close', () => {
+        setConnectionState('disconnected');
+        syncStatus.textContent = 'Reconnecting...';
+        reconnectTimer = setTimeout(() => {
+          reconnectDelay = Math.min(reconnectDelay * 1.5, 10000);
+          connect(currentRoom);
+        }, reconnectDelay);
+      });
+    }
+
+    editor.addEventListener('input', () => {
+      updateStats();
+      if (isRemoteUpdate) return;
+      if (ws && ws.readyState === WebSocket.OPEN) {
+        ws.send(JSON.stringify({ type: 'update', content: editor.value }));
+        syncStatus.textContent = `Synced at ${formatTime(Date.now())}`;
+      }
+    });
+
+    // Support Tab key indentation inside textarea
+    editor.addEventListener('keydown', (e) => {
+      if (e.key === 'Tab') {
+        e.preventDefault();
+        const start = editor.selectionStart;
+        const end = editor.selectionEnd;
+        editor.value = editor.value.substring(0, start) + '  ' + editor.value.substring(end);
+        editor.selectionStart = editor.selectionEnd = start + 2;
+        editor.dispatchEvent(new Event('input'));
+      }
+    });
+
+    joinBtn.addEventListener('click', () => {
+      connect(roomInput.value);
+    });
+
+    roomInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        connect(roomInput.value);
+      }
+    });
+
+    presetButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        connect(btn.dataset.room);
+      });
+    });
+
+    copyBtn.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(editor.value);
+        const original = copyBtn.textContent;
+        copyBtn.textContent = 'Copied!';
+        setTimeout(() => {
+          copyBtn.textContent = original;
+        }, 1200);
+      } catch {
+        editor.select();
+        document.execCommand('copy');
+      }
+    });
+
+    function downloadFile(extension) {
+      const blob = new Blob([editor.value], { type: 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${currentRoom}.${extension}`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    downloadTxtBtn.addEventListener('click', () => downloadFile('txt'));
+    downloadMdBtn.addEventListener('click', () => downloadFile('md'));
+
+    updateStats();
+    connect(currentRoom);
+  </script>
+</body>
+</html>

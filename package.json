@@ -1,0 +1,25 @@
+{
+  "name": "collaborative-document-editor",
+  "version": "1.0.0",
+  "description": "Lightweight real-time collaborative document editor built with Node.js, Express, and WebSockets (ws).",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "keywords": [
+    "collaborative-editor",
+    "realtime",
+    "websocket",
+    "express",
+    "nodejs"
+  ],
+  "license": "MIT",
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "ws": "^8.18.0"
+  }
+}
