@@ -17,7 +17,7 @@ app.get('/health', (_req, res) => {
 });
 
 const server = http.createServer(app);
-const wss = new WebSocketServer({ server });
+const wss = new WebSocketServer({ server, maxPayload: 1024 * 1024 });
 
 /**
  * In-memory room store:
@@ -151,7 +151,9 @@ wss.on('connection', (ws, req) => {
 });
 
 server.listen(PORT, () => {
-  console.log(`CollabDoc server running at http://localhost:${PORT}`);
+  const address = server.address();
+  const boundPort = typeof address === 'object' && address ? address.port : PORT;
+  console.log(`CollabDoc server running at http://localhost:${boundPort}`);
 });
 
 function shutdown() {
